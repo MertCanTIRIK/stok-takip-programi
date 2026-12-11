@@ -1,0 +1,6 @@
+# Visual Studio derleme çıktıları ve IDE dosyaları
+bin/
+obj/
+.vs/
+*.user
+*.suo
