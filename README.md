@@ -47,10 +47,10 @@ SQL Server üzerinde `StokTakipDB` veritabanı kullanılır. Tabloları oluştur
 ### Kurulum
 1. **Visual Studio** (".NET masaüstü geliştirme" iş yükü) ve **SQL Server** (Express sürümü yeterli) kurun.
 2. **SQL Server Management Studio** ile `veritabani/kurulum.sql` dosyasını açıp çalıştırın.
-3. `App.config` içindeki bağlantı cümlesinde `Server=` kısmına kendi SQL Server adınızı yazın:
+3. `App.config` içindeki bağlantı cümlesi varsayılan olarak `localhost\SQLEXPRESS` sunucusuna bağlanır. SQL Server'ınızın adı farklıysa `Server=` kısmını değiştirin:
    ```xml
    <add name="DefaultConnection"
-        connectionString="Server=BILGISAYAR_ADINIZ\SQLEXPRESS;Database=StokTakipDB;Trusted_Connection=True;TrustServerCertificate=True;" />
+        connectionString="Server=localhost\SQLEXPRESS;Database=StokTakipDB;Trusted_Connection=True;TrustServerCertificate=True;" />
    ```
 4. `mert_can_stok_takip_sistemi.csproj` dosyasını Visual Studio ile açın ve **F5** ile çalıştırın.
 5. Giriş ekranında **Hesabım yok, kayıt olun** ile hesap oluşturun.
@@ -85,7 +85,7 @@ Uses a SQL Server database named `StokTakipDB` with `Users`, `Warehouses` and `S
 ### Getting started
 1. Install **Visual Studio** (.NET desktop development) and **SQL Server** (Express is enough).
 2. Run `veritabani/kurulum.sql` in SQL Server Management Studio.
-3. Set your server name in the connection string in `App.config`.
+3. The connection string in `App.config` uses `localhost\SQLEXPRESS` by default; change `Server=` if your server name is different.
 4. Open `mert_can_stok_takip_sistemi.csproj` and press **F5**.
 5. Create an account from the login screen.
 
