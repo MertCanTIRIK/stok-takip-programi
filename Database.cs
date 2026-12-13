@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
+using System.Security.Cryptography;
 
 namespace mert_can_stok_takip_sistemi
 {
@@ -60,7 +61,7 @@ INSERT INTO dbo.Users(Username, PasswordHash, IsActive)
 VALUES(@u, @p, 1);", con))
             {
                 cmd.Parameters.AddWithValue("@u", username);
-                cmd.Parameters.AddWithValue("@p", password);
+                cmd.Parameters.AddWithValue("@p", HashPassword(password)); // Şifre düz metin değil, özet olarak saklanır
                 con.Open();
                 cmd.ExecuteNonQuery();
             }
@@ -68,17 +69,83 @@ VALUES(@u, @p, 1);", con))
 
         public static bool ValidateUser(string username, string password)
         {
+            string stored;
             using (var con = new SqlConnection(ConnectionString))
             using (var cmd = new SqlCommand(@"
-SELECT COUNT(1)
+SELECT PasswordHash
 FROM dbo.Users
-WHERE Username=@u AND PasswordHash=@p AND IsActive=1;", con))
+WHERE Username=@u AND IsActive=1;", con))
             {
                 cmd.Parameters.AddWithValue("@u", username);
-                cmd.Parameters.AddWithValue("@p", password);
                 con.Open();
-                return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+                stored = cmd.ExecuteScalar() as string;
             }
+
+            if (!VerifyPassword(password, stored))
+                return false;
+
+            // Eski sürümden kalan düz metin şifreyi ilk girişte özete çevir
+            if (!stored.StartsWith(HashPrefix, StringComparison.Ordinal))
+            {
+                using (var con = new SqlConnection(ConnectionString))
+                using (var cmd = new SqlCommand("UPDATE dbo.Users SET PasswordHash=@p WHERE Username=@u;", con))
+                {
+                    cmd.Parameters.AddWithValue("@p", HashPassword(password));
+                    cmd.Parameters.AddWithValue("@u", username);
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            return true;
+        }
+
+        // ---- Şifre özetleme (PBKDF2 + rastgele tuz) ----
+        private const string HashPrefix = "PBKDF2$";
+        private const int HashIterations = 200000;
+
+        // Şifreyi geri çevrilemeyen bir özete dönüştürür. Biçim: PBKDF2$tekrar$tuz$özet
+        internal static string HashPassword(string password)
+        {
+            var salt = new byte[16];
+            using (var rng = RandomNumberGenerator.Create())
+                rng.GetBytes(salt);
+            using (var kdf = new Rfc2898DeriveBytes(password ?? "", salt, HashIterations, HashAlgorithmName.SHA256))
+            {
+                return HashPrefix + HashIterations + "$" + Convert.ToBase64String(salt) + "$" +
+                       Convert.ToBase64String(kdf.GetBytes(32));
+            }
+        }
+
+        // Girilen şifre kayıttaki ile eşleşiyor mu? Eski düz metin kayıtları da tanır.
+        internal static bool VerifyPassword(string password, string stored)
+        {
+            if (string.IsNullOrEmpty(stored))
+                return false;
+            password = password ?? "";
+
+            if (!stored.StartsWith(HashPrefix, StringComparison.Ordinal))
+                return FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(password), System.Text.Encoding.UTF8.GetBytes(stored));
+
+            var parts = stored.Split('$');
+            if (parts.Length != 4)
+                return false;
+            var salt = Convert.FromBase64String(parts[2]);
+            var expected = Convert.FromBase64String(parts[3]);
+            using (var kdf = new Rfc2898DeriveBytes(password, salt, int.Parse(parts[1]), HashAlgorithmName.SHA256))
+            {
+                return FixedTimeEquals(kdf.GetBytes(expected.Length), expected);
+            }
+        }
+
+        // Karşılaştırma süresinden şifre tahmin edilemesin diye sabit sürede karşılaştırır
+        private static bool FixedTimeEquals(byte[] a, byte[] b)
+        {
+            if (a.Length != b.Length)
+                return false;
+            var diff = 0;
+            for (var i = 0; i < a.Length; i++)
+                diff |= a[i] ^ b[i];
+            return diff == 0;
         }
 
         public static List<Warehouse> LoadWarehouses()

@@ -6,7 +6,7 @@ namespace mert_can_stok_takip_sistemi
     public sealed class UserAccount
     {
         public string Username { get; }
-        public string Password { get; } // Not: Veritabanına geçince hash'leyeceğiz.
+        public string Password { get; } // Not: Sadece oturum süresince bellekte tutulur; veritabanında özet saklanır.
 
         public UserAccount(string username, string password)
         {
