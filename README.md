@@ -7,92 +7,172 @@
 ![Windows Forms](https://img.shields.io/badge/Windows_Forms-GUI-0078D6)
 ![SQL Server](https://img.shields.io/badge/SQL_Server-CC2927?logo=microsoftsqlserver&logoColor=white)
 
-| | | |
-|---|---|---|
-| ![Giriş](docs/ekran-goruntuleri/01-giris.png) | ![Depolar](docs/ekran-goruntuleri/02-depolar.png) | ![Stok listesi](docs/ekran-goruntuleri/03-stok-listesi.png) |
-| Giriş ekranı | Depolar | Depodaki ürünler |
+![Kısa tanıtım videosu / Short demo](docs/ekran-goruntuleri/tanitim.gif)
 
-<sub>Ekran görüntüleri örnek verilerle alınmıştır. Windows'ta yazı tipleri ve kenarlıklar biraz farklı görünür.</sub>
+| | |
+|---|---|
+| ![Giriş](docs/ekran-goruntuleri/01-giris.png) Giriş ekranı / Login | ![Depolar](docs/ekran-goruntuleri/02-depolar.png) Depolar / Warehouses |
+| ![Stok listesi](docs/ekran-goruntuleri/03-stok-listesi.png) Depodaki ürünler / Products | ![Ürün detayı](docs/ekran-goruntuleri/04-urun-detayi.png) Ürün detayı / Product details |
+
+<sub>Görüntüler örnek verilerle, Linux üzerinde alınmıştır. Windows'ta yazı tipleri ve kenarlıklar biraz farklı görünür. / Captured on Linux with sample data; fonts and borders look slightly different on Windows.</sub>
 
 ---
 
 ## Türkçe
 
-### Hakkında
-Birden fazla deponun ürünlerini, adetlerini ve değerlerini takip etmek için geliştirilmiş bir Windows masaüstü uygulamasıdır.
+### Bu proje ne işe yarar?
+Bir işletmenin depolarında hangi üründen kaç tane olduğunu ve bu ürünlerin toplam değerini takip eden bir Windows masaüstü programıdır. Kâğıda ya da Excel'e yazmak yerine ürünleri tek bir yerde görürsünüz. Birden fazla deponuz varsa her birini ayrı ayrı yönetebilirsiniz.
+
+### Nasıl kullanılır?
+1. Programı açıp bir hesap oluşturur ve giriş yaparsınız.
+2. **Yeni depo ekle** kutusuna adını yazarak depo eklersiniz. Örnek: "Merkez Depo".
+3. Depoyu seçip **Depoyu Aç** dersiniz ve ürünlerin listesi gelir.
+4. **Ürün Ekle** ile ürünün adını, adedini, birim fiyatını ve isterseniz resmini girersiniz.
+5. Program toplam ürün sayısını, toplam adedi ve toplam değeri kendisi hesaplar.
 
 ### Özellikler
 - Kullanıcı kaydı ve girişi
-- Depo ekleme, açma, detay görme ve silme
-- Depodaki ürünleri ekleme, düzenleme, silme ve detay görme
-- Ürüne resim ekleme
-- Ürün başına toplam değer (adet × birim fiyat), depo başına toplam ürün, adet ve değer
-- Silinen kayıtlar veritabanından silinmez, silindi olarak işaretlenir (soft delete)
-- Yuvarlatılmış köşeli, modern görünümlü arayüz
+- İstediğiniz kadar depo ekleme, açma, detayını görme ve silme
+- Ürün ekleme, düzenleme, silme, detayını görme ve ürüne resim ekleme
+- Ürün başına toplam değer (adet × birim fiyat) ve depo başına genel toplamlar
+- Silinen kayıtlar tamamen yok olmaz, "silindi" diye işaretlenir. Böylece yanlış silinen bilgi veritabanında kalır.
+- Şifreler okunabilir hâlde değil, geri çevrilemeyen bir özet (PBKDF2) olarak saklanır.
 
 ### Kullanılan teknolojiler
-- **C#**, **.NET Framework 4.7.2**
-- **Windows Forms** (masaüstü arayüz)
-- **ADO.NET** (`System.Data.SqlClient`) ve **Microsoft SQL Server**
+| Teknoloji | Ne için kullanıldı? |
+|---|---|
+| **C#** ve **.NET Framework 4.7.2** | Programın kendisi |
+| **Windows Forms** | Pencereler, düğmeler ve tablolar |
+| **Microsoft SQL Server** | Bilgilerin saklandığı veritabanı |
+| **ADO.NET** (`System.Data.SqlClient`) | Program ile veritabanı arasındaki bağlantı |
 
 ### Veritabanı
-SQL Server üzerinde `StokTakipDB` veritabanı kullanılır. Tabloları oluşturmak için `veritabani/kurulum.sql` dosyası hazırdır.
+Bilgiler SQL Server'da `StokTakipDB` adlı veritabanında durur. Tabloları elle oluşturmanız gerekmez, `veritabani/kurulum.sql` dosyası hepsini kurar.
 
-| Tablo | İçerik |
+| Tablo | İçinde ne var? |
 |---|---|
-| `Users` | Kullanıcı adı, şifre, aktiflik |
+| `Users` | Kullanıcı adı, şifre özeti, hesabın aktif olup olmadığı |
 | `Warehouses` | Depo adı, oluşturulma tarihi, silindi bilgisi |
 | `StockItems` | Ürün adı, adet, birim fiyat, resim yolu, tarihler, silindi bilgisi |
 
+Her ürün `WarehouseId` alanıyla bir depoya bağlıdır.
+
 ### Kurulum
-1. **Visual Studio** (".NET masaüstü geliştirme" iş yükü) ve **SQL Server** (Express sürümü yeterli) kurun.
-2. **SQL Server Management Studio** ile `veritabani/kurulum.sql` dosyasını açıp çalıştırın.
-3. `App.config` içindeki bağlantı cümlesi varsayılan olarak `localhost\SQLEXPRESS` sunucusuna bağlanır. SQL Server'ınızın adı farklıysa `Server=` kısmını değiştirin:
-   ```xml
-   <add name="DefaultConnection"
-        connectionString="Server=localhost\SQLEXPRESS;Database=StokTakipDB;Trusted_Connection=True;TrustServerCertificate=True;" />
-   ```
-4. `mert_can_stok_takip_sistemi.csproj` dosyasını Visual Studio ile açın ve **F5** ile çalıştırın.
-5. Giriş ekranında **Hesabım yok, kayıt olun** ile hesap oluşturun.
+**1. Projeyi indirin.** İki yoldan biri yeterlidir:
+
+- **Kolay yol:** Bu sayfanın üstündeki yeşil **Code** düğmesine basın, **Download ZIP** seçin ve inen dosyayı klasöre çıkarın.
+- **Git ile:**
+  ```bash
+  git clone https://github.com/MertCanTIRIK/stok-takip-programi.git
+  cd stok-takip-programi
+  ```
+
+**2. Gerekli programları kurun** (Windows gerekir, ikisi de ücretsizdir):
+- [Visual Studio Community](https://visualstudio.microsoft.com/tr/vs/community/). Kurarken **".NET masaüstü geliştirme"** seçeneğini işaretleyin.
+- [SQL Server Express](https://www.microsoft.com/tr-tr/sql-server/sql-server-downloads) ve SQL Server Management Studio (SSMS).
+
+**3. Veritabanını oluşturun.** SSMS'i açıp sunucunuza bağlanın, `veritabani/kurulum.sql` dosyasını açın ve **F5** ile çalıştırın.
+
+**4. Bağlantıyı kontrol edin.** Program varsayılan olarak `localhost\SQLEXPRESS` sunucusuna bağlanır. Sizin sunucunuzun adı farklıysa `App.config` dosyasında `Server=` kısmını değiştirin:
+```xml
+<add name="DefaultConnection"
+     connectionString="Server=localhost\SQLEXPRESS;Database=StokTakipDB;Trusted_Connection=True;TrustServerCertificate=True;" />
+```
+
+**5. Çalıştırın.** `mert_can_stok_takip_sistemi.csproj` dosyasını Visual Studio ile açıp **F5** tuşuna basın.
+
+**6. Hesap açın.** Giriş ekranındaki **Hesabım yok, kayıt olun** yazısına tıklayın.
+
+### Sık karşılaşılan sorunlar
+| Sorun | Çözüm |
+|---|---|
+| "Veritabanı hatası" çıkıyor | SQL Server'ın çalıştığından ve `App.config` içindeki sunucu adının doğru olduğundan emin olun. |
+| `StokTakipDB` bulunamadı | 3. adımdaki `kurulum.sql` dosyasını çalıştırın. |
+| Visual Studio projeyi açmıyor | Visual Studio Installer'dan ".NET masaüstü geliştirme" seçeneğini ve .NET Framework 4.7.2 paketini ekleyin. |
 
 ### Kendinize uyarlama
-- **Veritabanı sunucusu:** Sadece `App.config` içindeki bağlantı cümlesini değiştirmeniz yeterli.
-- **Ürün alanları:** `StockItems` tablosuna sütun ekleyip `Models.cs` içindeki `StockItem` sınıfına ve `StockItemDialog.cs` formuna karşılık gelen alanı ekleyin.
-- **Renkler ve görünüm:** Tüm renkler ve yazı tipleri `ThemeHelper.cs` dosyasındadır.
-- **Para birimi:** Fiyat biçimi `StockForm.cs` içindeki tablo sütunlarında ayarlanır.
+- **Veritabanı sunucusu:** `App.config` içindeki bağlantı satırı.
+- **Yeni ürün alanı:** `StockItems` tablosuna sütun ekleyin, sonra `Models.cs` içindeki `StockItem` sınıfına, `Database.cs` sorgularına ve `StockItemDialog.cs` formuna aynı alanı ekleyin.
+- **Renkler ve yazı tipleri:** `ThemeHelper.cs`.
+- **Para biçimi:** `StockForm.cs` içindeki tablo sütunları.
 
 ---
 
 ## English
 
-### About
-A Windows desktop application for tracking products, quantities and values across multiple warehouses.
+### What does this project do?
+It is a Windows desktop program that keeps track of how many of each product a business has in its warehouses and what they are worth. Instead of paper or spreadsheets, you see everything in one place. If you have more than one warehouse, you can manage each of them separately.
+
+### How do you use it?
+1. Open the program, create an account and log in.
+2. Add a warehouse by typing its name into the **Yeni depo ekle** (Add warehouse) box.
+3. Select it and press **Depoyu Aç** (Open warehouse) to see its products.
+4. Press **Ürün Ekle** (Add product) and enter the name, quantity, unit price and, if you like, a picture.
+5. The program calculates the number of products, total quantity and total value for you.
 
 ### Features
 - User registration and login
-- Create, open, view and delete warehouses
-- Add, edit, delete and view products, with an optional product image
-- Total value per product and totals per warehouse
-- Soft delete: deleted records are flagged, not removed
-- Modern interface with rounded controls
+- Add, open, view and delete as many warehouses as you need
+- Add, edit, delete and view products, with an optional picture
+- Total value per product (quantity × unit price) and totals per warehouse
+- Deleted records are not erased, only marked as deleted, so the data stays in the database
+- Passwords are stored as one-way PBKDF2 hashes, never as readable text
+
+The interface is in Turkish.
 
 ### Tech stack
-C#, .NET Framework 4.7.2, Windows Forms, ADO.NET and Microsoft SQL Server.
+| Technology | Used for |
+|---|---|
+| **C#** and **.NET Framework 4.7.2** | The program itself |
+| **Windows Forms** | Windows, buttons and tables |
+| **Microsoft SQL Server** | The database |
+| **ADO.NET** (`System.Data.SqlClient`) | Connecting the program to the database |
 
 ### Database
-Uses a SQL Server database named `StokTakipDB` with `Users`, `Warehouses` and `StockItems` tables. The schema script is in `veritabani/kurulum.sql`.
+Data is stored in a SQL Server database named `StokTakipDB`. You do not need to create the tables by hand; `veritabani/kurulum.sql` does it for you.
 
-### Getting started
-1. Install **Visual Studio** (.NET desktop development) and **SQL Server** (Express is enough).
-2. Run `veritabani/kurulum.sql` in SQL Server Management Studio.
-3. The connection string in `App.config` uses `localhost\SQLEXPRESS` by default; change `Server=` if your server name is different.
-4. Open `mert_can_stok_takip_sistemi.csproj` and press **F5**.
-5. Create an account from the login screen.
+| Table | Contents |
+|---|---|
+| `Users` | User name, password hash, active flag |
+| `Warehouses` | Warehouse name, creation date, deleted flag |
+| `StockItems` | Product name, quantity, unit price, image path, dates, deleted flag |
+
+Each product belongs to a warehouse through its `WarehouseId`.
+
+### Installation
+**1. Download the project.** Either way works:
+
+- **Easy way:** press the green **Code** button at the top of this page, choose **Download ZIP** and extract the file.
+- **With Git:**
+  ```bash
+  git clone https://github.com/MertCanTIRIK/stok-takip-programi.git
+  cd stok-takip-programi
+  ```
+
+**2. Install the required programs** (Windows only, both are free):
+- [Visual Studio Community](https://visualstudio.microsoft.com/vs/community/) with the **".NET desktop development"** workload.
+- [SQL Server Express](https://www.microsoft.com/sql-server/sql-server-downloads) and SQL Server Management Studio (SSMS).
+
+**3. Create the database.** Open SSMS, connect to your server, open `veritabani/kurulum.sql` and run it with **F5**.
+
+**4. Check the connection.** The program connects to `localhost\SQLEXPRESS` by default. If your server has another name, change the `Server=` part in `App.config`.
+
+**5. Run it.** Open `mert_can_stok_takip_sistemi.csproj` in Visual Studio and press **F5**.
+
+**6. Create an account** with the **Hesabım yok, kayıt olun** (Sign up) link on the login screen.
+
+### Common problems
+| Problem | Solution |
+|---|---|
+| "Veritabanı hatası" (database error) | Make sure SQL Server is running and the server name in `App.config` is correct. |
+| `StokTakipDB` not found | Run `kurulum.sql` as described in step 3. |
+| Visual Studio cannot open the project | Add the ".NET desktop development" workload and the .NET Framework 4.7.2 pack in Visual Studio Installer. |
 
 ### Customizing
-- Change only the connection string in `App.config` to use another server.
-- Add columns to `StockItems`, then to the `StockItem` class in `Models.cs` and the `StockItemDialog.cs` form.
-- Colors and fonts are in `ThemeHelper.cs`.
+- **Database server:** the connection string in `App.config`.
+- **New product field:** add a column to `StockItems`, then the same field to `StockItem` in `Models.cs`, the queries in `Database.cs` and the form in `StockItemDialog.cs`.
+- **Colors and fonts:** `ThemeHelper.cs`.
+- **Money format:** the table columns in `StockForm.cs`.
 
 ---
 
